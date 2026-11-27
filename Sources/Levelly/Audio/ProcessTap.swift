@@ -6,7 +6,7 @@ private let logger = Logger(subsystem: "com.emil.levelly", category: "ProcessTap
 
 /// Wraps a Core Audio "process tap" (macOS 14.4+) that captures the audio
 /// a single process renders, without touching the system default output
-/// device. This is what lets Mezzo avoid the echo/duplication bug that
+/// device. This is what lets Levelly avoid the echo/duplication bug that
 /// classic "swap the default output device" mixers cause in apps like
 /// Discord: the tapped process keeps talking to the real output device,
 /// we just mute its direct playback and re-render a processed copy ourselves.
@@ -25,10 +25,13 @@ final class ProcessTap {
     func activate() throws {
         guard tapID == .unknown else { return }
 
-        let description = CATapDescription(stereoMixdownOfProcesses: [NSNumber(value: process.objectID)])
-        description.name = "Mezzo-Tap-\(process.pid)"
+        let description = CATapDescription(stereoMixdownOfProcesses: [process.objectID])
+        description.name = "Levelly-Tap-\(process.pid)"
         description.isPrivate = true
-        description.muteBehavior = .mutedWhenTapped
+        // CATapMutedWhenTapped = 2 (CoreAudio/CATapDescription.h): audio still plays normally
+        // until something reads the tap, at which point direct playback mutes. Using the raw
+        // value avoids relying on how the Swift importer happens to name these enum cases.
+        description.muteBehavior = CATapMuteBehavior(rawValue: 2)!
 
         var newTapID: AudioObjectID = .unknown
         try checkStatus(AudioHardwareCreateProcessTap(description, &newTapID), "AudioHardwareCreateProcessTap")

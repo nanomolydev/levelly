@@ -174,12 +174,12 @@ final class MixerEngine: ObservableObject {
         let description: [String: Any] = [
             kAudioAggregateDeviceNameKey: "Levelly",
             kAudioAggregateDeviceUIDKey: aggregateUID,
-            kAudioAggregateDeviceIsPrivateKey: true,
-            kAudioAggregateDeviceIsStackedKey: false,
+            kAudioAggregateDeviceIsPrivateKey: NSNumber(value: 1),
+            kAudioAggregateDeviceIsStackedKey: NSNumber(value: 0),
             kAudioAggregateDeviceSubDeviceListKey: [subDevice],
-            kAudioAggregateDeviceMasterSubDeviceKey: outputUID,
+            kAudioAggregateDeviceMainSubDeviceKey: outputUID,
             kAudioAggregateDeviceTapListKey: tapDicts,
-            kAudioAggregateDeviceTapAutoStartKey: true
+            kAudioAggregateDeviceTapAutoStartKey: NSNumber(value: 1)
         ]
 
         var newID: AudioObjectID = .unknown
@@ -203,7 +203,7 @@ final class MixerEngine: ObservableObject {
     /// Runs on the realtime audio IO thread. No allocations, no locks, no UI calls.
     /// `static` + explicit params (rather than capturing `self`) keeps this clear of
     /// main-actor isolation entirely.
-    private static func render(
+    nonisolated private static func render(
         apps: [AppMixerState],
         masterVolume: Float,
         inputData: UnsafePointer<AudioBufferList>,

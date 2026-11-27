@@ -4,7 +4,7 @@ import PackageDescription
 let package = Package(
     name: "Levelly",
     platforms: [
-        .macOS(.v14)
+        .macOS("14.4")
     ],
     targets: [
         .executableTarget(

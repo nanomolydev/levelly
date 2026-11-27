@@ -55,10 +55,6 @@ func drawIcon(size: Int) -> NSImage {
         options: []
     )
 
-    // Subtle top highlight for depth.
-    ctx.setFillColor(NSColor.white.withAlphaComponent(0.08).cgColor)
-    ctx.fill(CGRect(x: 0, y: dimension * 0.55, width: dimension, height: dimension * 0.45))
-
     ctx.restoreGState()
 
     // Three level bars with a slider "cap" each, evoking a mixer / equalizer.
