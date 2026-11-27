@@ -29,7 +29,11 @@ struct AppRowView: View {
                         .foregroundStyle(app.normalizeEnabled ? Color.accentColor : Color.secondary)
                 }
                 .buttonStyle(.plain)
-                .help("Выравнивать громкость: тихие места громче, резкие пики (скримеры) тише")
+                .help(
+                    "Стабилизация звука для этого приложения: тихие места (диалоги) " +
+                    "станут громче, а резкие пики (скримеры, взрывы) прижмутся вниз. " +
+                    "На остальные приложения не влияет."
+                )
 
                 Button {
                     app.isMuted.toggle()
@@ -38,6 +42,7 @@ struct AppRowView: View {
                         .foregroundStyle(app.isMuted ? Color.red : Color.secondary)
                 }
                 .buttonStyle(.plain)
+                .help(app.isMuted ? "Включить звук" : "Выключить звук только для этого приложения")
             }
 
             HStack(spacing: 8) {

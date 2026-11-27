@@ -10,6 +10,10 @@ let package = Package(
         .executableTarget(
             name: "Levelly",
             path: "Sources/Levelly",
+            resources: [
+                .copy("Resources/MenuBarIcon.png"),
+                .copy("Resources/MenuBarIcon@2x.png")
+            ],
             linkerSettings: [
                 .linkedFramework("CoreAudio"),
                 .linkedFramework("AudioToolbox"),

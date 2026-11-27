@@ -45,6 +45,23 @@ final class AppMixerState: ObservableObject, Identifiable {
     }
 }
 
+/// Stabilization for the combined mix of every app, as opposed to
+/// `AppMixerState.normalizeEnabled` which only touches one app's stream.
+final class MasterMixerState: ObservableObject {
+    @Published var normalizeEnabled: Bool {
+        didSet {
+            if !normalizeEnabled { dynamics.reset() }
+            UserDefaults.standard.set(normalizeEnabled, forKey: "com.emil.levelly.masterNormalize")
+        }
+    }
+
+    let dynamics = DynamicsProcessor()
+
+    init() {
+        normalizeEnabled = UserDefaults.standard.bool(forKey: "com.emil.levelly.masterNormalize")
+    }
+}
+
 @MainActor
 final class MixerEngine: ObservableObject {
     @Published private(set) var apps: [AppMixerState] = []
@@ -55,6 +72,8 @@ final class MixerEngine: ObservableObject {
     @Published var masterVolume: Float = 1.0 {
         didSet { masterVolumeBox.value = masterVolume }
     }
+
+    let master = MasterMixerState()
 
     private let masterVolumeBox = FloatBox(1.0)
 
@@ -192,9 +211,16 @@ final class MixerEngine: ObservableObject {
 
     private func installIOProc(on deviceID: AudioObjectID, apps: [AppMixerState]) throws {
         let masterBox = masterVolumeBox
+        let master = self.master
         var newProcID: AudioDeviceIOProcID?
         let status = AudioDeviceCreateIOProcIDWithBlock(&newProcID, deviceID, nil) { _, inputData, _, outputData, _ in
-            MixerEngine.render(apps: apps, masterVolume: masterBox.value, inputData: inputData, outputData: outputData)
+            MixerEngine.render(
+                apps: apps,
+                master: master,
+                masterVolume: masterBox.value,
+                inputData: inputData,
+                outputData: outputData
+            )
         }
         try checkStatus(status, "AudioDeviceCreateIOProcIDWithBlock")
         ioProcID = newProcID
@@ -205,6 +231,7 @@ final class MixerEngine: ObservableObject {
     /// main-actor isolation entirely.
     nonisolated private static func render(
         apps: [AppMixerState],
+        master: MasterMixerState,
         masterVolume: Float,
         inputData: UnsafePointer<AudioBufferList>,
         outputData: UnsafeMutablePointer<AudioBufferList>
@@ -240,6 +267,10 @@ final class MixerEngine: ObservableObject {
                     outPtr[frame * outChannels + ch] += inPtr[frame * inChannels + ch] * gain
                 }
             }
+        }
+
+        if master.normalizeEnabled {
+            master.dynamics.process(outPtr, frameCount: outFrameCount, channelCount: outChannels)
         }
 
         let totalSamples = outFrameCount * outChannels

@@ -6,7 +6,7 @@ import Foundation
 /// volume. Two independent stages sharing one envelope follower:
 ///
 ///  1. A slow AGC (automatic gain control) that nudges the average level
-///     towards `targetDB` over a few hundred ms — this is what normalizes
+///     towards `targetDB` over a few hundred ms; this is what normalizes
 ///     quiet dialogue.
 ///  2. A fast limiter that clamps anything poking above `ceilingDB`
 ///     quickly, so transient spikes don't blow out your ears, with a

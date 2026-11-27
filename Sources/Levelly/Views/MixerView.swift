@@ -3,6 +3,12 @@ import SwiftUI
 
 struct MixerView: View {
     @ObservedObject var engine: MixerEngine
+    @ObservedObject private var master: MasterMixerState
+
+    init(engine: MixerEngine) {
+        self.engine = engine
+        self.master = engine.master
+    }
 
     var body: some View {
         VStack(spacing: 0) {
@@ -20,7 +26,7 @@ struct MixerView: View {
                 VStack(spacing: 6) {
                     Text("Нет звучащих приложений")
                         .foregroundStyle(.secondary)
-                    Text("Включи звук где-нибудь — приложение появится здесь")
+                    Text("Включи звук где-нибудь, и приложение появится здесь")
                         .font(.caption)
                         .foregroundStyle(.tertiary)
                 }
@@ -98,6 +104,26 @@ struct MixerView: View {
                 Text("Общая")
                     .font(.caption)
                     .foregroundStyle(.secondary)
+            }
+
+            HStack(spacing: 6) {
+                Button {
+                    master.normalizeEnabled.toggle()
+                } label: {
+                    HStack(spacing: 5) {
+                        Image(systemName: "waveform.path.ecg")
+                        Text("Стабилизация всего звука")
+                            .font(.caption)
+                    }
+                    .foregroundStyle(master.normalizeEnabled ? Color.accentColor : Color.secondary)
+                }
+                .buttonStyle(.plain)
+                .help(
+                    "Выравнивает громкость общего микса целиком: тихие места громче, " +
+                    "резкие пики тише. Включай здесь, если хочешь ровный звук сразу " +
+                    "у всех приложений, а не настраивать каждое по отдельности."
+                )
+                Spacer()
             }
 
             Button("Выйти из Levelly") {

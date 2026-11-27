@@ -67,7 +67,7 @@ func drawIcon(size: Int) -> NSImage {
     let trackBottom = dimension * 0.78
     let trackHeight = trackBottom - trackTop
 
-    // Levels (0 = bottom of track, 1 = top), mimicking "even it out" — none maxed, none silent.
+    // Levels (0 = bottom of track, 1 = top), mimicking "even it out": none maxed, none silent.
     let levels: [CGFloat] = [0.38, 0.72, 0.52]
 
     for i in 0..<barCount {
