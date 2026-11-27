@@ -1,0 +1,42 @@
+name: Build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Select latest Xcode
+        run: |
+          sudo xcode-select -s /Applications/Xcode.app
+          xcodebuild -version
+          swift --version
+
+      - name: Dump Core Audio process-tap header symbols (debug aid)
+        run: |
+          SDK=$(xcrun --show-sdk-path --sdk macosx)
+          HEADERS="$SDK/System/Library/Frameworks/CoreAudio.framework/Versions/A/Headers"
+          echo "SDK: $SDK"
+          grep -rhoE 'kAudio[A-Za-z]*Tap[A-Za-z]*Key|kAudioProcessProperty[A-Za-z]*|kAudioTapProperty[A-Za-z]*|kAudioHardwarePropertyProcessObjectList' "$HEADERS" 2>/dev/null | sort -u || true
+
+      - name: Build
+        run: swift build -c release --disable-sandbox
+
+      - name: Package .app
+        run: ./Scripts/package_app.sh
+
+      - name: Zip app bundle
+        run: |
+          cd dist
+          ditto -c -k --sequesterRsrc --keepParent Levelly.app Levelly.zip
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Levelly-macOS
+          path: dist/Levelly.zip
